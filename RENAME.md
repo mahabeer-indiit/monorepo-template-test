@@ -2,9 +2,9 @@
 
 You just clicked **Use this template** on GitHub (or cloned the repo directly). Before you start coding, do these four steps to take ownership.
 
-## Step 1 — Replace `@template/` with your org scope
+## Step 1 — Replace `@test/` with your org scope
 
-Across the entire repo, replace `@template/` with `@<your-org>/`. This renames every workspace package (`@template/ui` → `@<your-org>/ui`, `@template/types` → `@<your-org>/types`, etc.) and every import that references them.
+Across the entire repo, replace `@test/` with `@<your-org>/`. This renames every workspace package (`@test/ui` → `@<your-org>/ui`, `@test/types` → `@<your-org>/types`, etc.) and every import that references them.
 
 **Automated (recommended):**
 
@@ -23,19 +23,19 @@ LC_ALL=C find . -type f \
   ! -path './node_modules/*' ! -path './.git/*' ! -path './.turbo/*' \
   ! -path './*/node_modules/*' ! -path './*/dist/*' ! -path './*/.turbo/*' \
   ! -path './pnpm-lock.yaml' \
-  -exec sed -i '' 's|@template/|@<your-org>/|g' {} +
+  -exec sed -i '' 's|@test/|@<your-org>/|g' {} +
 
 # Linux
 LC_ALL=C find . -type f \
   ! -path './node_modules/*' ! -path './.git/*' ! -path './.turbo/*' \
   ! -path './*/node_modules/*' ! -path './*/dist/*' ! -path './*/.turbo/*' \
   ! -path './pnpm-lock.yaml' \
-  -exec sed -i 's|@template/|@<your-org>/|g' {} +
+  -exec sed -i 's|@test/|@<your-org>/|g' {} +
 ```
 
 ## Step 2 — Update root `package.json#name`
 
-Change the workspace root's name from `@template/root` to your org's equivalent (the rename script does this).
+Change the workspace root's name from `@test/root` to your org's equivalent (the rename script does this).
 
 ```jsonc
 {

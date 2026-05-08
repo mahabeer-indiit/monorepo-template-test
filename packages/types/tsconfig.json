@@ -1,5 +1,5 @@
 {
-  "extends": "@template/config-ts/base.json",
+  "extends": "@test/config-ts/base.json",
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",

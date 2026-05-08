@@ -1,5 +1,5 @@
 {
-  "name": "@template/types",
+  "name": "@test/types",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -29,8 +29,8 @@
     "clean": "rm -rf dist"
   },
   "devDependencies": {
-    "@template/config-eslint": "workspace:*",
-    "@template/config-ts": "workspace:*",
+    "@test/config-eslint": "workspace:*",
+    "@test/config-ts": "workspace:*",
     "eslint": "^9.0.0",
     "typescript": "^5.6.2"
   }

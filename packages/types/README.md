@@ -1,4 +1,4 @@
-# @template/types
+# @test/types
 
 The single source of truth for **end-to-end domain types** in this monorepo.
 
@@ -6,7 +6,7 @@ The single source of truth for **end-to-end domain types** in this monorepo.
 
 - **Backend owns this package.** When the API's data model changes, the change lands here first. Server code (controllers, validators, ORM mappers) is then updated to satisfy the new contract.
 - **Frontend and mobile import from here.** Web (`apps/web`) and React Native (`apps/mobile`) consume these types so their request/response shapes, props, and state never drift from what the API actually returns.
-- **Direction is one-way: server → clients.** Clients never define their own copies of domain types; they always import from `@template/types`.
+- **Direction is one-way: server → clients.** Clients never define their own copies of domain types; they always import from `@test/types`.
 
 ## Why this exists
 
@@ -26,7 +26,7 @@ Add the workspace package to any consumer that needs domain types:
 // apps/web/package.json (and apps/mobile, apps/api, ...)
 {
   "dependencies": {
-    "@template/types": "workspace:*",
+    "@test/types": "workspace:*",
   },
 }
 ```
@@ -36,7 +36,7 @@ Then `pnpm install` from the repo root.
 ## Usage
 
 ```ts
-import type { User } from '@template/types';
+import type { User } from '@test/types';
 
 function greet(user: User): string {
   return `Hello, ${user.email}`;
@@ -46,13 +46,13 @@ function greet(user: User): string {
 If types are split across multiple files (e.g. `src/user.ts`, `src/order.ts`), the `./*` exports pattern lets consumers cherry-pick:
 
 ```ts
-import type { User } from '@template/types/user';
+import type { User } from '@test/types/user';
 ```
 
 ## Build
 
 ```bash
-pnpm turbo build --filter=@template/types
+pnpm turbo build --filter=@test/types
 ```
 
 Emits `dist/index.js` + `dist/index.d.ts` (with declaration maps) so editor "Go to Definition" jumps back to the source `.ts` files.
@@ -60,6 +60,6 @@ Emits `dist/index.js` + `dist/index.d.ts` (with declaration maps) so editor "Go 
 ## Conventions for adding types
 
 - Prefer `type` aliases over `interface` unless you need declaration merging.
-- Keep types pure — **no runtime code**. Validators (Zod schemas, etc.) belong in a separate `@template/schemas` package, not here.
+- Keep types pure — **no runtime code**. Validators (Zod schemas, etc.) belong in a separate `@test/schemas` package, not here.
 - Use ISO-8601 strings (`string`) for dates over the wire and `Date` only after deserialization. Document which is which in the field name or a JSDoc comment when ambiguous.
 - One concept per file once the package grows past a single `index.ts`. Re-export everything from `index.ts`.

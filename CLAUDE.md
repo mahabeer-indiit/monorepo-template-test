@@ -34,13 +34,13 @@ This file is the AI's source of truth for how to work in this repo. Treat every 
 
 - All routes versioned: **`/api/v1/...`** — never expose unversioned routes.
 - **Swagger annotations on every endpoint** (JSDoc `@openapi` blocks). No exceptions, including internal/admin routes. PRs without them fail review.
-- Request/response shapes are typed via `@template/types`. Backend defines the type, FE imports it — never duplicate.
+- Request/response shapes are typed via `@test/types`. Backend defines the type, FE imports it — never duplicate.
 - Errors return `{ error: { code, message, details? } }` with appropriate HTTP status. No raw 500 stack traces in responses.
 - Every request body / query / param goes through a **zod schema** before the controller logic runs.
 
 ## 5. UI conventions
 
-- Web components come from **`@template/ui` only**. Don't introduce Material UI, Chakra, Ant Design, etc.
+- Web components come from **`@test/ui` only**. Don't introduce Material UI, Chakra, Ant Design, etc.
 - **Tailwind utilities only** on web — no inline `style={{ ... }}`, no CSS-in-JS, no per-component CSS files.
 - Mobile uses **`StyleSheet.create()`** (NativeWind decision is post-foundation). Same prohibition on inline styles.
 - New design-system components are added to [`packages/ui`](./packages/ui) via `pnpm dlx shadcn@latest add <name>`, then exported from [`packages/ui/src/index.ts`](./packages/ui/src/index.ts).
@@ -71,7 +71,7 @@ This file is the AI's source of truth for how to work in this repo. Treat every 
 - ❌ **Do not create new `.js` files in `src/`.** Always `.ts` / `.tsx`. ESLint will block this.
 - ❌ **Do not bypass the feature folder structure.** No top-level `src/components/`, `src/utils/`, `src/api/`. If two features need shared logic, lift it to `packages/`.
 - ❌ **Do not commit secrets**, `.env` files, or anything matching `.env.*` (the root `.gitignore` covers this; don't override it).
-- ❌ **Do not redefine domain types locally.** They come from [`@template/types`](./packages/types).
+- ❌ **Do not redefine domain types locally.** They come from [`@test/types`](./packages/types).
 
 ## 9. Reference paths
 
@@ -85,7 +85,7 @@ This file is the AI's source of truth for how to work in this repo. Treat every 
 **App generation guides** — follow these whenever a new app is needed
 
 - Backend → [`docs/generate-backend.md`](./docs/generate-backend.md) — Express + TS + Swagger + zod
-- Web → [`docs/generate-web.md`](./docs/generate-web.md) — React + Vite + TS + Tailwind + shadcn (via `@template/ui`)
+- Web → [`docs/generate-web.md`](./docs/generate-web.md) — React + Vite + TS + Tailwind + shadcn (via `@test/ui`)
 - Mobile → [`docs/generate-mobile.md`](./docs/generate-mobile.md) — Expo + RN + TS + Metro monorepo wiring
 
 **Workflow docs** — process, not code

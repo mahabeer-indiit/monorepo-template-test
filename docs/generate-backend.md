@@ -25,8 +25,8 @@ Use **kebab-case**. The name shows up in three places:
 | Where                  | Form                 | Example                       |
 | ---------------------- | -------------------- | ----------------------------- |
 | Folder                 | kebab-case           | `apps/user-api`               |
-| `package.json#name`    | `@<org>/<name>`      | `@template/user-api`          |
-| `pnpm --filter` target | matches package name | `--filter @template/user-api` |
+| `package.json#name`    | `@<org>/<name>`      | `@test/user-api`          |
+| `pnpm --filter` target | matches package name | `--filter @test/user-api` |
 
 Pick a name that says **what the service owns**, not its tech: `user-api`, `billing-api`, `notifications-api` — not `node-server`, `backend2`.
 
@@ -97,7 +97,7 @@ Create `apps/<app-name>/package.json`:
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@template/types": "workspace:*",
+    "@test/types": "workspace:*",
     "cors": "^2.8.5",
     "express": "^4.21.0",
     "express-async-errors": "^3.1.1",
@@ -108,8 +108,8 @@ Create `apps/<app-name>/package.json`:
     "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@template/config-eslint": "workspace:*",
-    "@template/config-ts": "workspace:*",
+    "@test/config-eslint": "workspace:*",
+    "@test/config-ts": "workspace:*",
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
     "@types/node": "^20.14.10",
@@ -137,7 +137,7 @@ Create `apps/<app-name>/package.json`:
 pnpm install
 ```
 
-This links the workspace deps (`@template/types`, `@template/config-ts`, `@template/config-eslint`) and downloads everything else.
+This links the workspace deps (`@test/types`, `@test/config-ts`, `@test/config-eslint`) and downloads everything else.
 
 > **🔁 Anytime you change `package.json`** — adding a dep, bumping a version, renaming a script — run `pnpm install` from the repo root again. The workspace state needs to reflect the manifest before any other command will work.
 
@@ -145,7 +145,7 @@ This links the workspace deps (`@template/types`, `@template/config-ts`, `@templ
 
 ```json
 {
-  "extends": "@template/config-ts/node.json",
+  "extends": "@test/config-ts/node.json",
   "compilerOptions": {
     "outDir": "dist",
     "rootDir": "src"
@@ -169,7 +169,7 @@ import { helloService } from './service';
 ## 7. `eslint.config.mjs`
 
 ```js
-import config from '@template/config-eslint/node.mjs';
+import config from '@test/config-eslint/node.mjs';
 
 export default config;
 ```
@@ -440,7 +440,7 @@ This is the canonical feature. Copy this folder when creating a new feature, the
 ### `src/features/hello/types.ts`
 
 ```ts
-import type { User } from '@template/types';
+import type { User } from '@test/types';
 
 export type HelloResponse = {
   greeting: string;
@@ -448,7 +448,7 @@ export type HelloResponse = {
 };
 ```
 
-> **Shared types rule.** Domain types come from `@template/types`. **Never redefine `User`, `Order`, etc. locally** — even "just for now." If you need a feature-specific projection, use `Pick<User, ...>` or a wrapper type.
+> **Shared types rule.** Domain types come from `@test/types`. **Never redefine `User`, `Order`, etc. locally** — even "just for now." If you need a feature-specific projection, use `Pick<User, ...>` or a wrapper type.
 
 ### `src/features/hello/schema.ts` — zod validation
 
@@ -480,7 +480,7 @@ export type HelloRequest = z.infer<typeof helloRequestSchema>;
 ### `src/features/hello/service.ts` — business logic
 
 ```ts
-import type { User } from '@template/types';
+import type { User } from '@test/types';
 
 import type { HelloResponse } from './types.js';
 
@@ -780,7 +780,7 @@ Pin this somewhere visible:
 - ✅ `import 'express-async-errors';` at the top of `src/app.ts` — async handler rejections reach the error middleware automatically
 - ✅ `CORS_ORIGINS` is an allowlist — **never ship `*` to production**
 - ✅ Use **`logger.info` / `logger.warn` / `logger.error`** — no `console.log` in committed code
-- ✅ Domain types come from `@template/types` — **never redefine** `User`, `Order`, etc.
+- ✅ Domain types come from `@test/types` — **never redefine** `User`, `Order`, etc.
 - ✅ All routes mounted under `/api/v1` — **no unversioned routes**
 - ✅ Errors return `{ error: { code, message, details? } }` with the right HTTP status
 - ✅ Production runs `dist/index.js` via PM2 — **never `tsx` or `ts-node`**

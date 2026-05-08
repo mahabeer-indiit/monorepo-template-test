@@ -1,3 +1,3 @@
-import config from '@template/config-eslint/node.mjs';
+import config from '@test/config-eslint/node.mjs';
 
 export default config;

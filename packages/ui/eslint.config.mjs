@@ -1,3 +1,3 @@
-import config from '@template/config-eslint/react.mjs';
+import config from '@test/config-eslint/react.mjs';
 
 export default config;

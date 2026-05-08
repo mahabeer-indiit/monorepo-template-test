@@ -1,4 +1,4 @@
-import { cn } from '@template/ui/lib/utils';
+import { cn } from '@test/ui/lib/utils';
 import * as React from 'react';
 
 const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<'input'>>(

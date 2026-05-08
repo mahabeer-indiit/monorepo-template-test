@@ -28,7 +28,7 @@ Use **kebab-case**. The name shows up in three places:
 | Where                | Form                  | Example                  |
 | -------------------- | --------------------- | ------------------------ |
 | Folder               | kebab-case            | `apps/customer-app`      |
-| `package.json#name`  | `@<org>/<name>`       | `@template/customer-app` |
+| `package.json#name`  | `@<org>/<name>`       | `@test/customer-app` |
 | Expo `app.json#slug` | kebab-case (no scope) | `customer-app`           |
 
 For the rest of this guide, replace `<app-name>` with your name and `<org>` with your scope (use `template` if you don't have one yet).
@@ -47,7 +47,7 @@ This produces a minimal Expo + TS app with `App.tsx`, `app.json`, `tsconfig.json
 
 ## 4. CRITICAL: Metro monorepo configuration
 
-> **This is the step everyone gets wrong.** Metro (the React Native bundler) doesn't understand monorepos out of the box. By default it only watches the app's directory and only resolves `node_modules` from there — so workspace packages like `@template/types` are invisible to it. Without this config, you'll get cryptic "module not found" errors at runtime.
+> **This is the step everyone gets wrong.** Metro (the React Native bundler) doesn't understand monorepos out of the box. By default it only watches the app's directory and only resolves `node_modules` from there — so workspace packages like `@test/types` are invisible to it. Without this config, you'll get cryptic "module not found" errors at runtime.
 
 Create `apps/<app-name>/metro.config.js` (the file does **not** exist yet — Expo's blank template has no Metro config):
 
@@ -86,16 +86,16 @@ module.exports = config;
 - **`nodeModulesPaths: [...]`** — Metro's default module resolver does its own walk-up of the filesystem, but with pnpm's isolated installs and disabled hierarchical lookup, we have to be explicit: look in **this app's** `node_modules` first (where pnpm symlinks workspace packages), then in the **workspace root's** `node_modules` (where hoisted deps live).
 - **`disableHierarchicalLookup: true`** — without this, Metro can pick up packages from arbitrary parent directories, leading to **duplicate React** errors that crash the app on startup. We've already declared the canonical paths above; turn off the fallback walk.
 - **`unstable_enableSymlinks: true`** — pnpm installs every dep as a symlink. Older Metro versions wouldn't follow symlinks; newer Metro can but only when this flag is set.
-- **`unstable_enablePackageExports: true`** — required for some workspace packages (like `@template/ui`) that use the `exports` field in `package.json` for deep imports.
+- **`unstable_enablePackageExports: true`** — required for some workspace packages (like `@test/ui`) that use the `exports` field in `package.json` for deep imports.
 
 ### When this config is wrong
 
 | Symptom                                                           | Likely cause                                              |
 | ----------------------------------------------------------------- | --------------------------------------------------------- |
-| `Unable to resolve module @template/types`                        | Missed `nodeModulesPaths` — Metro can't see hoisted deps  |
+| `Unable to resolve module @test/types`                        | Missed `nodeModulesPaths` — Metro can't see hoisted deps  |
 | `Invariant Violation: Module AppRegistry is not a registered ...` | Duplicate React — drop `disableHierarchicalLookup` flag   |
 | HMR doesn't fire when editing a workspace package                 | `watchFolders` not set, or didn't include `workspaceRoot` |
-| `Unable to resolve "@template/ui/lib/utils"`                      | Missed `unstable_enablePackageExports`                    |
+| `Unable to resolve "@test/ui/lib/utils"`                      | Missed `unstable_enablePackageExports`                    |
 | Package resolves at type-time but crashes at runtime              | Missed `unstable_enableSymlinks`                          |
 
 If symptoms persist after the config above, see the **Troubleshooting** section at the end of this guide.
@@ -126,7 +126,7 @@ Overwrite the bootstrap-generated `package.json` with:
     "@react-navigation/native": "^6.1.18",
     "@react-navigation/native-stack": "^6.11.0",
     "@tanstack/react-query": "^5.59.0",
-    "@template/types": "workspace:*",
+    "@test/types": "workspace:*",
     "expo": "~52.0.0",
     "expo-status-bar": "~2.0.0",
     "react": "18.3.1",
@@ -137,8 +137,8 @@ Overwrite the bootstrap-generated `package.json` with:
   },
   "devDependencies": {
     "@babel/core": "^7.25.0",
-    "@template/config-eslint": "workspace:*",
-    "@template/config-ts": "workspace:*",
+    "@test/config-eslint": "workspace:*",
+    "@test/config-ts": "workspace:*",
     "@types/react": "~18.3.12",
     "eslint": "^9.0.0",
     "typescript": "^5.6.2"
@@ -163,7 +163,7 @@ pnpm install
 
 ```json
 {
-  "extends": "@template/config-ts/react-native.json",
+  "extends": "@test/config-ts/react-native.json",
   "include": ["src", "App.tsx", "metro.config.js", "babel.config.js"]
 }
 ```
@@ -175,7 +175,7 @@ pnpm install
 Create the file (Expo's blank template doesn't ship one):
 
 ```js
-import config from '@template/config-eslint/react-native.mjs';
+import config from '@test/config-eslint/react-native.mjs';
 
 export default config;
 ```
@@ -414,12 +414,12 @@ Keep `App.tsx` thin. It only sets up the boundary + providers + status bar and r
 
 ## 14. Reference feature: `hello`
 
-The canonical feature. Copy this folder when creating a new feature, then rename and gut the contents. Demonstrates: typed routes, React Query hook calling the backend, safe-area handling, typed navigation, `User` type from `@template/types`.
+The canonical feature. Copy this folder when creating a new feature, then rename and gut the contents. Demonstrates: typed routes, React Query hook calling the backend, safe-area handling, typed navigation, `User` type from `@test/types`.
 
 ### `src/features/hello/types/hello-state.ts`
 
 ```ts
-import type { User } from '@template/types';
+import type { User } from '@test/types';
 
 export type HelloPing = {
   ok: boolean;
@@ -436,7 +436,7 @@ export type GreetResponse = {
 };
 ```
 
-> **Shared types rule.** Domain types come from `@template/types`. **Never redefine `User`, `Order`, etc. locally.**
+> **Shared types rule.** Domain types come from `@test/types`. **Never redefine `User`, `Order`, etc. locally.**
 
 ### `src/features/hello/api/use-hello-ping.ts`
 
@@ -481,7 +481,7 @@ export function useGreet() {
 ```tsx
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { User } from '@template/types';
+import type { User } from '@test/types';
 
 type UserCardProps = {
   user: User;
@@ -563,7 +563,7 @@ export function HelloScreen() {
     <ScrollView contentContainerStyle={[styles.container, { paddingTop: insets.top + 24 }]}>
       <Text style={styles.title}>Hello, Mobile!</Text>
       <Text style={styles.subtitle}>
-        End-to-end wiring: typed nav + React Query (query + mutation) + @template/types
+        End-to-end wiring: typed nav + React Query (query + mutation) + @test/types
       </Text>
 
       {/* Query — runs on mount */}
@@ -1033,7 +1033,7 @@ Pin this somewhere visible:
 
 - ✅ Feature-based folder structure — **`screens/`, not `pages/`**
 - ✅ Coupling rule — keep code inside the feature until **2+ features** need it
-- ✅ Domain types from `@template/types` — **never redefine** `User`, `Order`, etc.
+- ✅ Domain types from `@test/types` — **never redefine** `User`, `Order`, etc.
 - ✅ Styles via **`StyleSheet.create()`** — no inline `style={{...}}`, no styling libs
 - ✅ All API calls through `src/lib/api-client.ts` + React Query hook in `features/<x>/api/` — `useQuery` for reads, `useMutation` for writes; **no raw `fetch()` in screens**
 - ✅ Top-level `<ErrorBoundary>` (from `react-native-error-boundary`) wraps the app — render errors fall through, not the red dev overlay

@@ -1,9 +1,9 @@
 {
-  "extends": "@template/config-ts/react.json",
+  "extends": "@test/config-ts/react.json",
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@template/ui/*": ["./src/*"]
+      "@test/ui/*": ["./src/*"]
     },
     "jsx": "react-jsx"
   },

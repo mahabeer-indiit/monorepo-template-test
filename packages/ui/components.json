@@ -11,11 +11,11 @@
     "prefix": ""
   },
   "aliases": {
-    "components": "@template/ui/components",
-    "utils": "@template/ui/lib/utils",
-    "ui": "@template/ui/components/ui",
-    "lib": "@template/ui/lib",
-    "hooks": "@template/ui/hooks"
+    "components": "@test/ui/components",
+    "utils": "@test/ui/lib/utils",
+    "ui": "@test/ui/components/ui",
+    "lib": "@test/ui/lib",
+    "hooks": "@test/ui/hooks"
   },
   "iconLibrary": "lucide"
 }

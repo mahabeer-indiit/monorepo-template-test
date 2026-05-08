@@ -25,8 +25,8 @@ Use **kebab-case**. The name shows up in three places:
 | Where                  | Form                 | Example                              |
 | ---------------------- | -------------------- | ------------------------------------ |
 | Folder                 | kebab-case           | `apps/admin-dashboard`               |
-| `package.json#name`    | `@<org>/<name>`      | `@template/admin-dashboard`          |
-| `pnpm --filter` target | matches package name | `--filter @template/admin-dashboard` |
+| `package.json#name`    | `@<org>/<name>`      | `@test/admin-dashboard`          |
+| `pnpm --filter` target | matches package name | `--filter @test/admin-dashboard` |
 
 Pick a name that says **what the app is for**: `admin-dashboard`, `customer-portal`, `marketing-site` — not `web2`, `react-app`.
 
@@ -73,8 +73,8 @@ What stayed: `src/main.tsx`, `src/vite-env.d.ts`, `index.html`, `vite.config.ts`
   },
   "dependencies": {
     "@tanstack/react-query": "^5.59.0",
-    "@template/types": "workspace:*",
-    "@template/ui": "workspace:*",
+    "@test/types": "workspace:*",
+    "@test/ui": "workspace:*",
     "axios": "^1.7.7",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -82,8 +82,8 @@ What stayed: `src/main.tsx`, `src/vite-env.d.ts`, `index.html`, `vite.config.ts`
     "react-router-dom": "^6.27.0"
   },
   "devDependencies": {
-    "@template/config-eslint": "workspace:*",
-    "@template/config-ts": "workspace:*",
+    "@test/config-eslint": "workspace:*",
+    "@test/config-ts": "workspace:*",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.0.0",
@@ -97,7 +97,7 @@ What stayed: `src/main.tsx`, `src/vite-env.d.ts`, `index.html`, `vite.config.ts`
 }
 ```
 
-> **Do not install `shadcn`, `@radix-ui/*`, `lucide-react`, `class-variance-authority`, etc. directly in this app.** Those belong in `@template/ui`. Adding a UI dep here is a code-review reject.
+> **Do not install `shadcn`, `@radix-ui/*`, `lucide-react`, `class-variance-authority`, etc. directly in this app.** Those belong in `@test/ui`. Adding a UI dep here is a code-review reject.
 
 ## 5. Run `pnpm install`
 
@@ -112,7 +112,7 @@ pnpm install
 
 ```json
 {
-  "extends": "@template/config-ts/react.json",
+  "extends": "@test/config-ts/react.json",
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
@@ -128,7 +128,7 @@ The `@/*` path lets you write `import { apiClient } from '@/lib/api-client'` ins
 ## 7. Replace `eslint.config.mjs`
 
 ```js
-import config from '@template/config-eslint/react.mjs';
+import config from '@test/config-eslint/react.mjs';
 
 export default config;
 ```
@@ -187,7 +187,7 @@ interface ImportMeta {
 ### `tailwind.config.ts`
 
 ```ts
-import uiPreset from '@template/ui/tailwind.preset';
+import uiPreset from '@test/ui/tailwind.preset';
 
 import type { Config } from 'tailwindcss';
 
@@ -197,7 +197,7 @@ export default {
 } satisfies Config;
 ```
 
-> **Critical:** the `'../../packages/ui/src/**/*.{ts,tsx}'` glob is **not optional**. Without it, Tailwind doesn't see the classes used inside `@template/ui` components and tree-shakes them out of production CSS. Buttons render unstyled in prod.
+> **Critical:** the `'../../packages/ui/src/**/*.{ts,tsx}'` glob is **not optional**. Without it, Tailwind doesn't see the classes used inside `@test/ui` components and tree-shakes them out of production CSS. Buttons render unstyled in prod.
 
 ### `postcss.config.js`
 
@@ -213,19 +213,19 @@ export default {
 ### `src/index.css`
 
 ```css
-@import '@template/ui/styles.css';
+@import '@test/ui/styles.css';
 ```
 
 That's the entire file. **Do not add app-level CSS variables here, do not redeclare `@tailwind base`, do not write per-component CSS.**
 
 ## 11. shadcn consumption
 
-> **Hard rule.** This app **does not run `pnpm dlx shadcn@latest add`**. Components come from `@template/ui` only.
+> **Hard rule.** This app **does not run `pnpm dlx shadcn@latest add`**. Components come from `@test/ui` only.
 >
-> If a shadcn component you need isn't in `@template/ui` yet, add it **there**, export it from [`packages/ui/src/index.ts`](../packages/ui/src/index.ts), then import it here. See [`packages/ui/README.md`](../packages/ui/README.md).
+> If a shadcn component you need isn't in `@test/ui` yet, add it **there**, export it from [`packages/ui/src/index.ts`](../packages/ui/src/index.ts), then import it here. See [`packages/ui/README.md`](../packages/ui/README.md).
 
 ```tsx
-import { Button, Input, Card, Dialog } from '@template/ui';
+import { Button, Input, Card, Dialog } from '@test/ui';
 ```
 
 ## 12. Folder structure
@@ -247,7 +247,7 @@ apps/<app-name>/
     ├── App.tsx               ← routes
     ├── ErrorFallback.tsx     ← top-level error UI
     ├── vite-env.d.ts
-    ├── index.css             ← only `@import '@template/ui/styles.css';`
+    ├── index.css             ← only `@import '@test/ui/styles.css';`
     ├── lib/
     │   └── api-client.ts     ← axios wrapper for the backend
     └── features/
@@ -324,7 +324,7 @@ Wraps the entire app. A single render error in any feature falls through to this
 ```tsx
 import type { FallbackProps } from 'react-error-boundary';
 
-import { Button } from '@template/ui';
+import { Button } from '@test/ui';
 
 export function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
   return (
@@ -414,12 +414,12 @@ The reference behavior:
 
 - **GET** `/api/v1/hello` (a health-check ping) — fetched on page load via React Query
 - **POST** `/api/v1/hello` (greet by name) — triggered by a button click via React Query mutation
-- Both responses are typed using the shared `User` type from `@template/types`
+- Both responses are typed using the shared `User` type from `@test/types`
 
 ### `src/features/hello/types/hello-response.ts`
 
 ```ts
-import type { User } from '@template/types';
+import type { User } from '@test/types';
 
 export type HelloPing = {
   ok: boolean;
@@ -432,7 +432,7 @@ export type HelloResponse = {
 };
 ```
 
-> **Shared types rule.** Domain types come from `@template/types`. **Never redefine `User`, `Order`, etc. locally.** If you need a feature-specific projection, use `Pick<User, ...>` or a wrapper type.
+> **Shared types rule.** Domain types come from `@test/types`. **Never redefine `User`, `Order`, etc. locally.** If you need a feature-specific projection, use `Pick<User, ...>` or a wrapper type.
 
 ### `src/features/hello/api/use-hello-ping.ts`
 
@@ -507,7 +507,7 @@ export function PingStatus({ data, isLoading, isError }: PingStatusProps) {
 ### `src/features/hello/components/GreetCard.tsx`
 
 ```tsx
-import { Button } from '@template/ui';
+import { Button } from '@test/ui';
 
 import type { HelloResponse } from '../types/hello-response';
 
@@ -536,7 +536,7 @@ export function GreetCard({ result, isPending, onGreet }: GreetCardProps) {
 }
 ```
 
-> **UI rule.** Components from **`@template/ui` only** — no Material UI, Chakra, Ant Design, Mantine. Tailwind utilities only — **no `style={{ ... }}` inline styles, no CSS modules, no styled-components.**
+> **UI rule.** Components from **`@test/ui` only** — no Material UI, Chakra, Ant Design, Mantine. Tailwind utilities only — **no `style={{ ... }}` inline styles, no CSS modules, no styled-components.**
 
 ### `src/features/hello/pages/HelloPage.tsx`
 
@@ -700,7 +700,7 @@ Open <http://localhost:5173> and verify:
 - ✅ "API up — last ping ..." text appears
 - ✅ Clicking the **Greet "World"** button shows the greeting + user email + id
 - ✅ Network tab shows `GET /api/v1/hello` and `POST /api/v1/hello` to `VITE_API_URL`
-- ✅ The button is the shadcn `<Button>` from `@template/ui` (rounded, themed)
+- ✅ The button is the shadcn `<Button>` from `@test/ui` (rounded, themed)
 - ✅ Forcing an error in any component falls through to the **Try again** screen, not a blank page
 
 Then:
@@ -730,15 +730,15 @@ The workspace pins `@types/react` and `@types/react-dom` to `^19.0.0` via `pnpm.
 }
 ```
 
-This prevents type drift between workspace packages (e.g., `@template/ui` was authored against React 19; if your app pulled in `@types/react@18` transitively, the two `ReactNode` definitions disagree and JSX components from `@template/ui` look "not assignable").
+This prevents type drift between workspace packages (e.g., `@test/ui` was authored against React 19; if your app pulled in `@types/react@18` transitively, the two `ReactNode` definitions disagree and JSX components from `@test/ui` look "not assignable").
 
 **Don't try to upgrade `@types/react` in this app's `package.json`** — change the override at the root if a bump is genuinely needed, then run `pnpm install` from the repo root.
 
 ### `pnpm lint` errors with "Tsconfig not found ... node_modules/tsconfig.base.json"
 
-You shouldn't see this. `@template/config-eslint` is configured to skip the typescript resolver (it walks tsconfig `extends` chains and breaks on pnpm symlinks). If you see this error, you've added a per-app override to `eslint.config.mjs` that re-enables the typescript resolver — **remove it**. The shared config handles the resolver correctly without per-app config.
+You shouldn't see this. `@test/config-eslint` is configured to skip the typescript resolver (it walks tsconfig `extends` chains and breaks on pnpm symlinks). If you see this error, you've added a per-app override to `eslint.config.mjs` that re-enables the typescript resolver — **remove it**. The shared config handles the resolver correctly without per-app config.
 
-### Tailwind classes used inside `@template/ui` look unstyled in production
+### Tailwind classes used inside `@test/ui` look unstyled in production
 
 You forgot the `'../../packages/ui/src/**/*.{ts,tsx}'` glob in `tailwind.config.ts#content`. Tailwind doesn't scan the workspace package by default — without that glob, classes used inside shared components get tree-shaken from the prod CSS.
 
@@ -758,10 +758,10 @@ Pin this somewhere visible:
 
 - ✅ Feature-based folder structure — **no `components/`, `api/`, `hooks/` at app root**
 - ✅ Coupling rule — keep code inside the feature until **2+ features** need it
-- ✅ UI components **only from `@template/ui`** — no MUI, Chakra, Ant, Mantine
+- ✅ UI components **only from `@test/ui`** — no MUI, Chakra, Ant, Mantine
 - ✅ **No local shadcn install** — add new components to `packages/ui` and export them
 - ✅ Tailwind utilities only — **no inline `style={{...}}`, no CSS modules, no styled-components**
-- ✅ Domain types from `@template/types` — **never redefine** `User`, `Order`, etc.
+- ✅ Domain types from `@test/types` — **never redefine** `User`, `Order`, etc.
 - ✅ All API calls through `src/lib/api-client.ts` + React Query hook in `features/<x>/api/` — **no `fetch()` in components**
 - ✅ Every `VITE_*` env var declared in `src/vite-env.d.ts`
 - ✅ Top-level `<ErrorBoundary>` wraps the app — render errors fall through, not blank screens

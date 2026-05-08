@@ -12,7 +12,7 @@ Opinionated starter for fullstack **MERN + React Native** projects, wired with s
 | Web          | **React 18**, **Vite**, **Tailwind**, **shadcn/ui**                |
 | Backend      | **Express** + Mongoose, **Swagger** via JSDoc, **zod** validation  |
 | Mobile       | **Expo** (latest) + **React Native**, Metro tuned for monorepos    |
-| Shared types | `@template/types` — backend owns, FE + mobile import               |
+| Shared types | `@test/types` — backend owns, FE + mobile import               |
 
 ## Quick start
 
