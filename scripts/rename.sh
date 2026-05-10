@@ -25,6 +25,8 @@ if [[ -z "$NEW_ORG" ]]; then
   exit 1
 fi
 
+echo "==> Renaming @test/ → @${NEW_ORG}/ across the repo..."
+
 # Validate org name: alphanumerics, dashes, underscores only — npm scope rules
 if ! [[ "$NEW_ORG" =~ ^[a-z0-9][a-z0-9_-]*$ ]]; then
   echo "Error: '$NEW_ORG' is not a valid npm scope name" >&2
